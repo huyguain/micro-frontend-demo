@@ -5,6 +5,15 @@
   "references": [
     {
       "path": "./apps/micro-frontend-demo"
+    },
+    {
+      "path": "./shell"
+    },
+    {
+      "path": "./mfe1"
+    },
+    {
+      "path": "./mfe2"
     }
   ]
 }
