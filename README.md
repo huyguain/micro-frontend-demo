@@ -1,29 +1,224 @@
-# MicroFrontendDemo
+# Micro Frontend Demo with Module Federation
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+This project demonstrates the implementation of micro frontend architecture using **Webpack 5 Module Federation** in an **Nx workspace** with **React**.
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+## 🏗️ Architecture
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/tutorials/react-monorepo-tutorial?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+The project consists of three main applications:
+
+- **Shell App** (Port 4200): Main host application that integrates micro frontends
+- **MFE1** (Port 4201): First micro frontend application
+- **MFE2** (Port 4202): Second micro frontend application
+
+## 🚀 Features
+
+- **Module Federation**: Webpack 5 Module Federation for dynamic module loading
+- **Independent Development**: Each micro frontend can be developed independently
+- **Shared Dependencies**: React, React DOM, and React Router are shared across applications
+- **Modern UI**: Beautiful, responsive design with CSS modules
+- **Routing**: React Router integration for seamless navigation
+
+## 🛠️ Technology Stack
+
+- **Framework**: React 19
+- **Build Tool**: Webpack 5 with Module Federation
+- **Workspace**: Nx
+- **Styling**: SCSS with CSS Modules
+- **Routing**: React Router DOM
+- **Package Manager**: npm
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js 18+ (recommended 20+)
+- npm
+
+### Installation
+
+1. Clone the repository
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+### Development
+
+#### Run Individual Applications
+
+```bash
+# Run shell app (host)
+npm run dev:shell
+
+# Run MFE1
+npm run dev:mfe1
+
+# Run MFE2
+npm run dev:mfe2
+```
+
+#### Run All Applications Simultaneously
+
+```bash
+npm run dev:all
+```
+
+This will start all three applications on their respective ports:
+- Shell: http://localhost:4200
+- MFE1: http://localhost:4201
+- MFE2: http://localhost:4202
+
+### Building
+
+#### Build Individual Applications
+
+```bash
+# Build shell app
+npm run build:shell
+
+# Build MFE1
+npm run build:mfe1
+
+# Build MFE2
+npm run build:mfe2
+```
+
+#### Build All Applications
+
+```bash
+npm run build:all
+```
+
+## 🔧 Module Federation Configuration
+
+### Shell App (Host)
+
+The shell app is configured as a Module Federation host that consumes remote modules:
+
+```javascript
+new ModuleFederationPlugin({
+  name: 'shell',
+  remotes: {
+    mfe1: 'mfe1@http://localhost:4201/remoteEntry.js',
+    mfe2: 'mfe2@http://localhost:4202/remoteEntry.js',
+  },
+  shared: {
+    react: { singleton: true, eager: true, requiredVersion: false },
+    'react-dom': { singleton: true, eager: true, requiredVersion: false },
+    'react-router-dom': { singleton: true, eager: true, requiredVersion: false },
+  },
+})
+```
+
+### Micro Frontends (Remotes)
+
+Each micro frontend is configured as a Module Federation remote that exposes modules:
+
+```javascript
+new ModuleFederationPlugin({
+  name: 'mfe1', // or 'mfe2'
+  filename: 'remoteEntry.js',
+  exposes: {
+    './App': './src/app/app.tsx',
+    './routes': './src/app/routes.tsx',
+  },
+  shared: {
+    react: { singleton: true, eager: true, requiredVersion: false },
+    'react-dom': { singleton: true, eager: true, requiredVersion: false },
+    'react-router-dom': { singleton: true, eager: true, requiredVersion: false },
+  },
+})
+```
+
+## 🎨 UI Components
+
+### Shell App
+- Modern gradient header
+- Navigation menu
+- Feature cards showcasing micro frontends
+- Responsive grid layout
+
+### MFE1
+- Blue-purple gradient theme
+- Clean navigation
+- Content pages with links
+
+### MFE2
+- Pink-red gradient theme
+- Similar layout to MFE1
+- Different color scheme for distinction
+
+## 🔄 How It Works
+
+1. **Shell App** loads and initializes Module Federation
+2. **Remote modules** are loaded dynamically when needed
+3. **Shared dependencies** ensure consistent versions across applications
+4. **Lazy loading** provides optimal performance
+5. **Independent routing** allows each micro frontend to handle its own routes
+
+## 🚀 Benefits
+
+- **Independent Development**: Teams can work on different micro frontends simultaneously
+- **Technology Flexibility**: Each micro frontend can use different technologies
+- **Scalability**: Easy to add new micro frontends
+- **Performance**: Lazy loading and code splitting
+- **Maintainability**: Smaller, focused codebases
+
+## 🐛 Troubleshooting
+
+### Common Issues
+
+1. **Port Conflicts**: Ensure ports 4200, 4201, and 4202 are available
+2. **Module Loading**: Check browser console for Module Federation errors
+3. **Build Issues**: Clear node_modules and reinstall dependencies
+
+### Debug Mode
+
+Enable verbose logging in webpack configurations for debugging Module Federation issues.
+
+## 📚 Learn More
+
+- [Webpack Module Federation](https://webpack.js.org/concepts/module-federation/)
+- [Nx Documentation](https://nx.dev/)
+- [React Documentation](https://react.dev/)
+- [Micro Frontend Architecture](https://micro-frontends.org/)
+
+## 🤝 Contributing
+
+Feel free to contribute to this project by:
+- Adding new micro frontends
+- Improving the UI/UX
+- Enhancing Module Federation configuration
+- Adding tests and documentation
+
+## 📄 License
+
+This project is licensed under the MIT License.
 
 ## Run tasks
 
 To run the dev server for your app, use:
 
 ```sh
-npx nx serve micro-frontend-demo
+npx nx serve shell
+npx nx serve mfe1
+npx nx serve mfe2
 ```
 
 To create a production bundle:
 
 ```sh
-npx nx build micro-frontend-demo
+npx nx build shell
+npx nx build mfe1
+npx nx build mfe2
 ```
 
 To see all available targets to run for a project, run:
 
 ```sh
-npx nx show project micro-frontend-demo
+npx nx show project shell
+npx nx show project mfe1
+npx nx show project mfe2
 ```
 
 These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
